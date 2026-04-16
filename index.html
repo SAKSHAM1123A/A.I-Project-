@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Traffic Intelligence Hub</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Delhi Mobility AI</p>
+        <h1>Smart Traffic Intelligence Hub</h1>
+        <p class="hero-text">
+          Run the notebook models in a real browser app, send requests from the frontend to the backend,
+          and save every prediction to the server database.
+        </p>
+        <div class="hero-badges">
+          <span class="badge">Browser UI</span>
+          <span class="badge">Python Backend</span>
+          <span class="badge">SQLite Storage</span>
+        </div>
+      </div>
+
+      <aside class="status-card">
+        <p class="status-kicker">System Status</p>
+        <div class="status-value" id="server-status">Connecting...</div>
+        <p class="status-detail">
+          Frontend, API, model service, and server-side prediction history all run from this local project.
+        </p>
+      </aside>
+    </header>
+
+    <main class="dashboard">
+      <section class="panel panel-primary">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Prediction Console</p>
+            <h2>Choose a transport mode</h2>
+          </div>
+          <p class="section-note">Each form sends live data to the backend and stores the result on the server.</p>
+        </div>
+
+        <div class="tabs" id="mode-tabs">
+          <button class="tab is-active" data-mode="traffic" type="button">Road Traffic</button>
+          <button class="tab" data-mode="bus" type="button">Bus Demand</button>
+          <button class="tab" data-mode="metro" type="button">Metro Ridership</button>
+        </div>
+
+        <div class="panels">
+          <section class="mode-panel is-active" data-panel="traffic">
+            <form id="traffic-form" class="predict-form">
+              <div class="form-grid">
+                <label>
+                  Hour
+                  <input name="hour" type="number" min="0" max="23" required>
+                </label>
+                <label>
+                  Weekday
+                  <select name="weekday" data-weekday-select required></select>
+                </label>
+                <label>
+                  Month
+                  <select name="month" data-month-select required></select>
+                </label>
+                <label>
+                  Temperature
+                  <input name="temperature" type="number" step="0.1" required>
+                </label>
+                <label>
+                  Raining
+                  <select name="is_raining" required>
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                  </select>
+                </label>
+                <label>
+                  Event Nearby
+                  <select name="is_event" required>
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                  </select>
+                </label>
+                <label class="field-wide">
+                  Road Type
+                  <select name="road_type" id="road-type-select" required></select>
+                </label>
+              </div>
+              <button class="action-button" type="submit">Predict Traffic</button>
+            </form>
+          </section>
+
+          <section class="mode-panel" data-panel="bus">
+            <form id="bus-form" class="predict-form">
+              <div class="form-grid">
+                <label>
+                  Hour
+                  <input name="hour" type="number" min="0" max="23" required>
+                </label>
+                <label>
+                  Weekday
+                  <select name="weekday" data-weekday-select required></select>
+                </label>
+                <label>
+                  Month
+                  <select name="month" data-month-select required></select>
+                </label>
+                <label>
+                  Raining
+                  <select name="is_raining" required>
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                  </select>
+                </label>
+                <label>
+                  Bus Capacity
+                  <input name="capacity" type="number" min="1" required>
+                </label>
+                <label>
+                  Vehicles Running
+                  <input name="vehicles" type="number" min="1" required>
+                </label>
+                <label class="field-wide">
+                  Route
+                  <select name="route" id="route-select" required></select>
+                </label>
+              </div>
+              <button class="action-button" type="submit">Predict Bus Load</button>
+            </form>
+          </section>
+
+          <section class="mode-panel" data-panel="metro">
+            <form id="metro-form" class="predict-form">
+              <div class="form-grid">
+                <label>
+                  Weekday
+                  <select name="weekday" data-weekday-select required></select>
+                </label>
+                <label>
+                  Month
+                  <select name="month" data-month-select required></select>
+                </label>
+                <label>
+                  Distance (km)
+                  <input name="distance_km" type="number" step="0.1" min="0" required>
+                </label>
+                <label>
+                  Fare
+                  <input name="fare" type="number" step="0.01" min="0" required>
+                </label>
+                <label class="field-wide">
+                  Ticket Type
+                  <select name="ticket_type" id="ticket-type-select" required></select>
+                </label>
+              </div>
+              <button class="action-button" type="submit">Predict Metro Demand</button>
+            </form>
+          </section>
+        </div>
+      </section>
+
+      <section class="panel panel-secondary">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Live Output</p>
+            <h2>Prediction result</h2>
+          </div>
+        </div>
+
+        <div class="result-card" id="result-card">
+          <p class="result-mode">Waiting for input</p>
+          <div class="result-number">--</div>
+          <p class="result-summary">Submit any form to see the model prediction and save it to the server database.</p>
+        </div>
+
+        <div class="stack-card">
+          <p class="mini-label">Architecture</p>
+          <p class="stack-line">Frontend: HTML, CSS, JavaScript</p>
+          <p class="stack-line">Backend: Python HTTP server with notebook-trained ML models</p>
+          <p class="stack-line">Database: SQLite saved locally on the server as <code>server_data/predictions.sqlite3</code></p>
+        </div>
+      </section>
+
+      <section class="panel panel-history">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Server Memory</p>
+            <h2>Recent predictions</h2>
+          </div>
+          <button class="ghost-button" id="refresh-history" type="button">Refresh</button>
+        </div>
+
+        <div class="history-list" id="history-list">
+          <p class="history-empty">Loading prediction history...</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
